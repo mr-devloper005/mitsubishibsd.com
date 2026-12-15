@@ -819,6 +819,12 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
           <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div className={`${panelShell} p-6`}>
               <p className={`${eyebrow} text-[var(--slot4-soft-muted-text)]`}>Profile facts</p>
+              <div className="mt-4 space-y-2.5">
+                {role ? <BadgeLine label="Role" value={role} /> : null}
+                {company ? <BadgeLine label="Company" value={company} /> : null}
+                {location ? <BadgeLine label="Based in" value={location} /> : null}
+                <BadgeLine label="Directory" value={getTaskConfig('profile')?.label || 'People'} />
+              </div>
             </div>
             <ContactAction phone={phone} email={email} />
           </aside>
