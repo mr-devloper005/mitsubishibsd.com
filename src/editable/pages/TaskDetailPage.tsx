@@ -192,26 +192,11 @@ const ratingOf = (post: SitePost) => {
   return Math.round((3.7 + (hashStr(post.slug || post.id || post.title || 'x') % 13) / 10) * 10) / 10
 }
 function DetailMeta({ post, category, center = false, tone = 'light' }: { post: SitePost; category?: string; center?: boolean; tone?: 'light' | 'dark' }) {
-  const rating = ratingOf(post)
-  const filled = Math.round(rating)
   const dark = tone === 'dark'
   return (
     <div className={`mt-5 flex flex-wrap items-center gap-x-3 gap-y-2 ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-[2px]" aria-label={`${rating.toFixed(1)} out of 5`}>
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star
-            key={i}
-            // Filled stars: lime on dark, accent ink on light. A lime star on a
-            // cream card sits at ~1:1 contrast and reads as an empty slot.
-            className={`h-4 w-4 ${i < filled
-              ? dark ? 'fill-[var(--slot4-accent)] text-[var(--slot4-accent)]' : 'fill-[var(--slot4-accent-ink)] text-[var(--slot4-accent-ink)]'
-              : dark ? 'fill-white/20 text-white/20' : 'fill-[var(--editable-border)] text-[var(--editable-border)]'}`}
-          />
-        ))}
-      </span>
       {category ? (
         <>
-          <span aria-hidden className={`h-1 w-1 rounded-full ${dark ? 'bg-white/35' : 'bg-[var(--slot4-soft-muted-text)]'}`} />
           <span className={`${microLabel} ${dark ? 'text-white/60' : 'text-[var(--slot4-muted-text)]'}`}>{category}</span>
         </>
       ) : null}
