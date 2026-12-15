@@ -191,12 +191,6 @@ const ratingOf = (post: SitePost) => {
   if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
   return Math.round((3.7 + (hashStr(post.slug || post.id || post.title || 'x') % 13) / 10) * 10) / 10
 }
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
 function DetailMeta({ post, category, center = false, tone = 'light' }: { post: SitePost; category?: string; center?: boolean; tone?: 'light' | 'dark' }) {
   const rating = ratingOf(post)
   const filled = Math.round(rating)
@@ -215,8 +209,6 @@ function DetailMeta({ post, category, center = false, tone = 'light' }: { post: 
           />
         ))}
       </span>
-      <span className={`text-sm font-bold ${dark ? 'text-[var(--slot4-dark-text)]' : 'text-[var(--slot4-page-text)]'}`}>{rating.toFixed(1)}</span>
-      <span className={`text-sm ${dark ? 'text-white/60' : 'text-[var(--slot4-muted-text)]'}`}>{reviewsOf(post)} reviews</span>
       {category ? (
         <>
           <span aria-hidden className={`h-1 w-1 rounded-full ${dark ? 'bg-white/35' : 'bg-[var(--slot4-soft-muted-text)]'}`} />
@@ -671,7 +663,7 @@ function BookmarkDetail({ post, related }: { post: SitePost; related: SitePost[]
             <TagChips post={post} />
           </div>
           <aside className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-            <MetaPanel title="Resource card" rows={[['Category', category], ['Published', dateLabel(post)], ['Curated by', SITE_CONFIG.name]]}>
+            <MetaPanel title="Resource card" >
               {website ? (
                 <Link href={website} target="_blank" rel="noreferrer" className={btnBase} style={accentStyle}>
                   Visit link <ArrowUpRight className="h-4 w-4" />
@@ -742,7 +734,7 @@ function PdfDetail({ post, related }: { post: SitePost; related: SitePost[] }) {
             ) : null}
           </article>
           <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
-            <MetaPanel title="Document card" rows={[['Format', 'PDF'], ['Category', category], ['Published', dateLabel(post)], ['Source', SITE_CONFIG.name]]}>
+            <MetaPanel title="Document card" >
               {fileUrl ? (
                 <Link href={fileUrl} target="_blank" rel="noreferrer" className={`w-full ${btnBase}`} style={accentStyle}>
                   Download file <Download className="h-4 w-4" />
@@ -827,13 +819,6 @@ function ProfileDetail({ post, related }: { post: SitePost; related: SitePost[] 
           <aside className="min-w-0 space-y-6 lg:sticky lg:top-24 lg:self-start">
             <div className={`${panelShell} p-6`}>
               <p className={`${eyebrow} text-[var(--slot4-soft-muted-text)]`}>Profile facts</p>
-              <div className="mt-4 space-y-2.5">
-                {role ? <BadgeLine label="Role" value={role} /> : null}
-                {company ? <BadgeLine label="Company" value={company} /> : null}
-                {location ? <BadgeLine label="Based in" value={location} /> : null}
-                {dateLabel(post) ? <BadgeLine label="Joined" value={dateLabel(post)} /> : null}
-                <BadgeLine label="Directory" value={getTaskConfig('profile')?.label || 'People'} />
-              </div>
             </div>
             <ContactAction phone={phone} email={email} />
           </aside>

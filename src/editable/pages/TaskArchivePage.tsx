@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, ChevronLeft, ChevronRight, Download, FileText, Globe, MapPin, Phone, Search, SlidersHorizontal, Star, UserRound } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BriefcaseBusiness, ChevronDown, ChevronLeft, ChevronRight, Download, FileText, Globe, MapPin, Phone, Search, SlidersHorizontal, UserRound } from 'lucide-react'
 import { buildTaskMetadata } from '@/lib/seo'
 import { CATEGORY_OPTIONS, normalizeCategory } from '@/lib/categories'
 import { fetchPaginatedTaskPosts, buildPostUrl } from '@/lib/task-data'
@@ -446,40 +446,10 @@ function LimeBadge({ children }: { children: string }) {
   )
 }
 
-// Ratings. Prefers real rating/review fields, falls back to a stable derived
-// value so the UI always reads well (wire to real data later).
-const hashStr = (value: string) => {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-const ratingOf = (post: SitePost) => {
-  const real = Number(getContent(post).rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  return Math.round((3.7 + (hashStr(post.slug || post.id || post.title || 'x') % 13) / 10) * 10) / 10
-}
-const reviewsOf = (post: SitePost) => {
-  const real = Number(getContent(post).reviewCount ?? getContent(post).reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
 function RatingLine({ post, center = false, dark = false }: { post: SitePost; center?: boolean; dark?: boolean }) {
-  const rating = ratingOf(post)
-  const filled = Math.round(rating)
   const on = dark ? 'fill-[var(--slot4-accent)] text-[var(--slot4-accent)]' : 'fill-[var(--slot4-page-text)] text-[var(--slot4-page-text)]'
   const off = dark ? 'fill-white/20 text-white/20' : 'fill-[var(--editable-border)] text-[var(--editable-border)]'
-  return (
-    <div className={`mt-3 flex items-center gap-2 ${center ? 'justify-center' : ''}`}>
-      <span className="inline-flex items-center gap-[2px]">
-        {[0, 1, 2, 3, 4].map((i) => (
-          <Star key={i} className={`h-3.5 w-3.5 ${i < filled ? on : off}`} />
-        ))}
-      </span>
-      <span className={`text-xs font-bold ${dark ? 'text-[var(--slot4-dark-text)]' : 'text-[var(--slot4-page-text)]'}`}>{rating.toFixed(1)}</span>
-      <span className={`text-xs font-medium ${dark ? 'text-white/50' : 'text-[var(--slot4-soft-muted-text)]'}`}>({reviewsOf(post)})</span>
-    </div>
-  )
+  return null
 }
 
 /* ============================================================

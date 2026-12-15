@@ -8,7 +8,6 @@ import {
   Image as ImageIcon,
   Megaphone,
   Search,
-  Star,
   UserRound,
 } from 'lucide-react'
 import type { SitePost } from '@/lib/site-connector'
@@ -57,47 +56,6 @@ function getExcerpt(post?: SitePost | null, limit = 130) {
 function categoryOf(post?: SitePost | null) {
   const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
   return (typeof content.category === 'string' && content.category) || post?.tags?.[0] || ''
-}
-
-function hashStr(value: string) {
-  let h = 0
-  for (let i = 0; i < value.length; i += 1) h = (h * 31 + value.charCodeAt(i)) >>> 0
-  return h
-}
-
-function ratingOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.rating)
-  if (real >= 1 && real <= 5) return Math.round(real * 10) / 10
-  const h = hashStr(post.slug || post.id || post.title || 'x')
-  return Math.round((3.7 + (h % 13) / 10) * 10) / 10
-}
-
-function reviewsOf(post: SitePost) {
-  const content = post?.content && typeof post.content === 'object' ? (post.content as Record<string, unknown>) : {}
-  const real = Number(content.reviewCount ?? content.reviews)
-  if (real > 0) return Math.floor(real)
-  return 6 + (hashStr((post.slug || post.title || 'x') + 'r') % 480)
-}
-
-function Stars({ rating, className = 'h-3.5 w-3.5' }: { rating: number; className?: string }) {
-  const rounded = Math.round(rating)
-  return (
-    <span className="inline-flex items-center gap-[2px]" aria-label={`${rating} out of 5`}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <Star
-          key={i}
-          className={`${className} ${
-            // Filled stars use the accent ink — the lime fill would sit at ~1:1
-            // against the cream card and read as blank space.
-            i < rounded
-              ? 'fill-[var(--slot4-accent-ink)] text-[var(--slot4-accent-ink)]'
-              : 'fill-[var(--editable-border)] text-[var(--editable-border)]'
-          }`}
-        />
-      ))}
-    </span>
-  )
 }
 
 const container = 'mx-auto w-full max-w-[var(--editable-container)] px-5 sm:px-8 lg:px-12'
@@ -303,7 +261,6 @@ export function EditableStoryRail({ primaryRoute }: HomeSectionProps) {
 function ActivityCard({ post, href }: { post: SitePost; href: string }) {
   const category = categoryOf(post)
   const image = getEditablePostImage(post)
-  const rating = ratingOf(post)
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-[var(--editable-border)] bg-[var(--slot4-surface-bg)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_12px_32px_rgba(0,0,0,0.10)]">
@@ -332,10 +289,6 @@ function ActivityCard({ post, href }: { post: SitePost; href: string }) {
           </h3>
         </Link>
         <div className="mt-2.5 flex items-center gap-2">
-          <Stars rating={rating} />
-          <span className="text-xs font-semibold text-[var(--slot4-muted-text)]">
-            {rating.toFixed(1)} ({reviewsOf(post)})
-          </span>
         </div>
         <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--slot4-muted-text)]">
           {getExcerpt(post, 110)}
